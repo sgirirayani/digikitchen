@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Digital Kitchen</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --saffron:#E8860A; --saffron-light:#FDF3E3; --saffron-mid:#F5C96A;
+  --terracotta:#C1440E; --terra-light:#FAEAE4;
+  --green:#2D7A4F; --green-light:#E6F4EC;
+  --cream:#FBF7F2; --ink:#1C1410; --ink-mid:#4A3728; --ink-soft:#7A6355; --ink-faint:#B8A89A;
+  --border:rgba(28,20,16,0.1); --border-soft:rgba(28,20,16,0.06);
+  --white:#FFFFFF; --red:#D03030; --red-light:#FDEAEA; --blue:#1A5FA8; --blue-light:#E8F0FB;
+  --shadow-sm:0 1px 3px rgba(28,20,16,0.08); --shadow-md:0 4px 16px rgba(28,20,16,0.1);
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;font-size:15px;}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:220px;background:var(--ink);flex-shrink:0;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;padding:0 0 1rem;overflow-y:auto;}
+.sidebar-logo{padding:1.25rem 1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,0.07);margin-bottom:0.5rem;}
+.logo-mark{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:var(--saffron);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-name{font-family:'DM Serif Display',serif;font-size:16px;color:#fff;line-height:1.1;}
+.logo-tagline{font-size:10px;color:rgba(255,255,255,0.4);margin-top:1px;letter-spacing:0.04em;}
+.nav-section{font-size:10px;font-weight:600;letter-spacing:0.08em;color:rgba(255,255,255,0.3);padding:1rem 1.25rem 0.4rem;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 1.25rem;cursor:pointer;color:rgba(255,255,255,0.55);font-size:13.5px;font-weight:400;border-left:3px solid transparent;transition:all 0.15s;user-select:none;}
+.nav-item:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.85);}
+.nav-item.active{color:var(--saffron-mid);background:rgba(232,134,10,0.1);border-left-color:var(--saffron);font-weight:500;}
+.nav-icon{font-size:15px;width:18px;text-align:center;}
+.sidebar-footer{margin-top:auto;padding:1rem 1.25rem 0;border-top:1px solid rgba(255,255,255,0.07);}
+.user-chip{display:flex;align-items:center;gap:10px;}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--saffron);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink);}
+.user-name{font-size:13px;color:rgba(255,255,255,0.7);font-weight:500;}
+.user-role{font-size:11px;color:rgba(255,255,255,0.35);}
+.main{margin-left:220px;flex:1;min-height:100vh;}
+.page{display:none;padding:2rem;max-width:1100px;}
+.page.active{display:block;}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem;gap:1rem;flex-wrap:wrap;}
+.page-title{font-family:'DM Serif Display',serif;font-size:26px;font-weight:400;color:var(--ink);line-height:1.2;}
+.page-sub{font-size:13px;color:var(--ink-soft);margin-top:3px;}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r-sm);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;font-family:'DM Sans',sans-serif;}
+.btn-primary{background:var(--saffron);color:var(--white);}
+.btn-primary:hover{background:#D4790A;}
+.btn-secondary{background:var(--white);color:var(--ink);border:1px solid var(--border);}
+.btn-secondary:hover{background:var(--cream);}
+.btn-ghost{background:transparent;color:var(--ink-soft);}
+.btn-ghost:hover{color:var(--ink);background:var(--border-soft);}
+.btn-danger{background:var(--red-light);color:var(--red);}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem;}
+.card-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;}
+.badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;}
+.badge-saffron{background:var(--saffron-light);color:var(--saffron);}
+.badge-green{background:var(--green-light);color:var(--green);}
+.badge-red{background:var(--red-light);color:var(--red);}
+.badge-blue{background:var(--blue-light);color:var(--blue);}
+.badge-gray{background:rgba(28,20,16,0.06);color:var(--ink-soft);}
+.tag{font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid var(--border);color:var(--ink-soft);background:transparent;cursor:pointer;transition:all 0.15s;}
+.tag.active,.tag:hover{background:var(--saffron-light);border-color:var(--saffron);color:var(--saffron);}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;}
+.metric-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-md);padding:1.1rem 1.25rem;}
+.metric-label{font-size:11px;color:var(--ink-soft);font-weight:500;letter-spacing:0.03em;margin-bottom:6px;}
+.metric-value{font-size:24px;font-weight:600;color:var(--ink);line-height:1;}
+.metric-note{font-size:11px;color:var(--ink-faint);margin-top:5px;}
+.metric-note.up{color:var(--green);}
+.metric-note.down{color:var(--red);}
+.divider{border:none;border-top:1px solid var(--border-soft);margin:0.75rem 0;}
+input[type=text],input[type=password],input[type=number],select,textarea{font-family:'DM Sans',sans-serif;font-size:14px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--white);color:var(--ink);width:100%;outline:none;transition:border 0.15s;}
+input:focus,select:focus,textarea:focus{border-color:var(--saffron);}
+label{font-size:13px;color:var(--ink-soft);font-weight:500;display:block;margin-bottom:5px;}
+.form-group{margin-bottom:1rem;}
+.stock-bar{height:5px;border-radius:3px;background:rgba(28,20,16,0.08);overflow:hidden;}
+.stock-bar-fill{height:100%;border-radius:3px;transition:width 0.4s;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{text-align:left;padding:8px 12px;font-size:11px;font-weight:600;color:var(--ink-soft);letter-spacing:0.04em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+td{padding:10px 12px;border-bottom:1px solid var(--border-soft);color:var(--ink);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--cream);}
+.modal-bg{position:fixed;inset:0;background:rgba(28,20,16,0.45);z-index:999;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--white);border-radius:var(--r-xl);padding:1.75rem;max-width:480px;width:100%;box-shadow:var(--shadow-md);max-height:90vh;overflow-y:auto;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:1.25rem;color:var(--ink);}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--r-md);font-size:13px;box-shadow:var(--shadow-md);z-index:9999;transform:translateY(80px);opacity:0;transition:all 0.3s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+.recipe-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;cursor:pointer;transition:box-shadow 0.2s,transform 0.2s;}
+.recipe-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.recipe-banner{height:90px;display:flex;align-items:center;justify-content:center;font-size:40px;}
+.recipe-body{padding:0.875rem;}
+.recipe-name{font-weight:600;font-size:14px;color:var(--ink);margin-bottom:4px;}
+.recipe-meta{font-size:12px;color:var(--ink-faint);}
+.meal-day{background:var(--white);border:1px solid var(--border);border-radius:var(--r-md);padding:1rem;}
+.meal-day-label{font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:8px;letter-spacing:0.04em;text-transform:uppercase;}
+.meal-slot{font-size:13px;color:var(--ink-soft);padding:5px 8px;border-radius:6px;margin-bottom:4px;cursor:pointer;transition:background 0.15s;}
+.meal-slot:hover{background:var(--saffron-light);color:var(--saffron);}
+.meal-slot.filled{background:var(--saffron-light);color:var(--ink);}
+.meal-slot .slot-label{font-size:10px;color:var(--ink-faint);}
+.platform-row{display:flex;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-soft);gap:12px;}
+.platform-icon{width:36px;height:36px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.platform-name{font-size:14px;font-weight:500;color:var(--ink);flex:1;}
+.platform-price{font-size:15px;font-weight:600;color:var(--ink);}
+.tabs{display:flex;gap:4px;background:rgba(28,20,16,0.05);padding:4px;border-radius:var(--r-md);margin-bottom:1.25rem;width:fit-content;}
+.tab{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink-soft);transition:all 0.15s;}
+.tab.active{background:var(--white);color:var(--ink);box-shadow:var(--shadow-sm);}
+.cuisine-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--border);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;color:var(--ink-soft);}
+.cuisine-chip.active{border-color:var(--saffron);background:var(--saffron-light);color:var(--saffron);}
+.email-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-soft);}
+.email-item:last-child{border-bottom:none;}
+.email-platform{width:36px;height:36px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.email-info{flex:1;}
+.email-subject{font-size:13px;font-weight:500;color:var(--ink);}
+.email-detail{font-size:11px;color:var(--ink-faint);margin-top:2px;}
+.community-post{background:var(--white);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem;margin-bottom:1rem;}
+.post-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.post-avatar{width:36px;height:36px;border-radius:50%;background:var(--saffron-light);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;color:var(--saffron);}
+.post-name{font-size:13px;font-weight:600;color:var(--ink);}
+.post-region{font-size:11px;color:var(--ink-faint);}
+.post-content{font-size:13.5px;color:var(--ink-mid);line-height:1.6;margin-bottom:10px;}
+.post-actions{display:flex;gap:12px;}
+.post-action{font-size:12px;color:var(--ink-soft);cursor:pointer;display:flex;align-items:center;gap:5px;}
+.post-action:hover{color:var(--saffron);}
+.ai-strip{background:linear-gradient(135deg,var(--saffron-light),#FFF8EE);border:1px solid rgba(232,134,10,0.2);border-radius:var(--r-lg);padding:1rem 1.25rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:12px;}
+.ai-icon{font-size:22px;flex-shrink:0;}
+.ai-text{flex:1;font-size:13px;color:var(--ink-mid);line-height:1.5;}
+.ai-text strong{color:var(--ink);font-weight:600;}
+.cart-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-soft);}
+.cart-item:last-child{border-bottom:none;}
+.cart-qty{display:flex;align-items:center;gap:6px;}
+.qty-btn{width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:var(--white);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;color:var(--ink);}
+.qty-num{font-size:13px;font-weight:600;min-width:20px;text-align:center;}
+.health-card{padding:1rem;background:var(--green-light);border-radius:var(--r-md);border:1px solid rgba(45,122,79,0.15);}
+.allergy-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--red-light);color:var(--red);margin:3px;}
+.member-card{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-soft);}
+.member-card:last-child{border-bottom:none;}
+.member-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+.meal-link{color:var(--saffron);font-size:11px;font-weight:400;cursor:pointer;text-decoration:none;}
+.meal-link:hover{text-decoration:underline;}
+.health-metrics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.health-metric-field{padding:10px;border:1px solid var(--border-soft);border-radius:var(--r-sm);background:var(--cream);}
+.health-metric-label{font-size:12px;color:var(--ink-soft);font-weight:600;margin-bottom:5px;display:block;}
+.health-metric-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;}
+.health-metric-pill{font-size:11px;padding:6px 8px;border-radius:8px;background:var(--green-light);color:var(--green);border:1px solid rgba(45,122,79,0.18);text-align:center;}
+.member-insights-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.member-insight-card{border:1px solid var(--border);border-radius:var(--r-md);padding:10px;background:var(--white);}
+.auth-shell{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;background:linear-gradient(120deg,#F5E8D4 0%,#FBF7F2 52%,#FDF3E3 100%);}
+.auth-hero{padding:3rem;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 15% 20%,rgba(232,134,10,0.18),transparent 35%),radial-gradient(circle at 80% 70%,rgba(193,68,14,0.16),transparent 38%);}
+.auth-brand{display:flex;align-items:center;gap:10px;font-family:'DM Serif Display',serif;color:var(--ink);font-size:22px;}
+.auth-hero-copy h1{font-family:'DM Serif Display',serif;font-size:42px;line-height:1.15;color:var(--ink);margin-bottom:0.75rem;max-width:440px;}
+.auth-hero-copy p{font-size:14px;color:var(--ink-mid);line-height:1.7;max-width:430px;}
+.auth-points{display:grid;gap:8px;max-width:430px;}
+.auth-point{font-size:13px;color:var(--ink-mid);padding:10px 12px;border:1px solid rgba(28,20,16,0.09);border-radius:10px;background:rgba(255,255,255,0.5);}
+.auth-panel{display:flex;align-items:center;justify-content:center;padding:2rem;}
+.auth-card{background:var(--white);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow-md);padding:1.7rem;width:min(430px,100%);}
+.auth-view{display:none;}
+.auth-view.active{display:block;}
+.auth-title{font-family:'DM Serif Display',serif;font-size:28px;color:var(--ink);margin-bottom:0.35rem;}
+.auth-sub{font-size:13px;color:var(--ink-soft);margin-bottom:1.2rem;}
+.auth-actions{display:flex;gap:10px;align-items:center;margin-top:0.25rem;}
+.auth-foot{font-size:12px;color:var(--ink-soft);margin-top:1rem;text-align:center;}
+.auth-link{color:var(--terracotta);cursor:pointer;font-weight:600;text-decoration:none;}
+.auth-link:hover{text-decoration:underline;}
+@media(max-width:768px){.sidebar{display:none;}.main{margin-left:0;}.grid-4{grid-template-columns:repeat(2,1fr);}.grid-3{grid-template-columns:1fr;}.grid-2{grid-template-columns:1fr;}.page{padding:1rem;}.auth-shell{grid-template-columns:1fr;}.auth-hero{display:none;}.auth-panel{padding:1rem;}}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(28,20,16,0.15);border-radius:99px;}
+</style>
+</head>
+<body>
+<div class="auth-shell" id="authShell">
+  <section class="auth-hero">
+    <div class="auth-brand">
+      <div class="logo-icon">🍲</div>
+      <div>Digital Kitchen</div>
+    </div>
+    <div class="auth-hero-copy">
+      <h1>Plan Smarter Meals For The Whole Family</h1>
+      <p>Track inventory, organize member preferences, upload health reports, and turn insights into better daily food decisions.</p>
+    </div>
+    <div class="auth-points">
+      <div class="auth-point">AI kitchen insights based on member habits</div>
+      <div class="auth-point">Meal and nutrition planning in one place</div>
+      <div class="auth-point">Health metrics capture and upload history</div>
+    </div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-view active" id="auth-login">
+        <div class="auth-title">Login</div>
+        <div class="auth-sub">Sign in to access your family kitchen workspace.</div>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group"><label>Email</label><input type="text" id="loginEmail" placeholder="name@example.com"/></div>
+          <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter password"/></div>
+          <div class="auth-actions">
+            <button class="btn btn-primary" style="flex:1;" type="submit">Login</button>
+          </div>
+        </form>
+        <div class="auth-foot">New here? <span class="auth-link" onclick="switchAuth('register')">Create an account</span></div>
+      </div>
+
+      <div class="auth-view" id="auth-register">
+        <div class="auth-title">Register</div>
+        <div class="auth-sub">Create your account, then continue to login.</div>
+        <form onsubmit="handleRegister(event)">
+          <div class="form-group"><label>Full Name</label><input type="text" id="registerName" placeholder="Your name"/></div>
+          <div class="form-group"><label>Email</label><input type="text" id="registerEmail" placeholder="name@example.com"/></div>
+          <div class="form-group"><label>Password</label><input type="password" id="registerPassword" placeholder="Create password"/></div>
+          <div class="form-group"><label>Confirm Password</label><input type="password" id="registerConfirmPassword" placeholder="Confirm password"/></div>
+          <div class="auth-actions">
+            <button class="btn btn-primary" style="flex:1;" type="submit">Register</button>
+            <button class="btn btn-secondary" type="button" onclick="switchAuth('login')">Back</button>
+          </div>
+        </form>
+        <div class="auth-foot">Already have an account? <span class="auth-link" onclick="switchAuth('login')">Go to login</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="app" id="mainApp" style="display:none;">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <div class="logo-icon">🍲</div>
+      <div>
+        <div class="logo-name">Digital Kitchen</div>
+        <div class="logo-tagline">AI-powered kitchen</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-section">Main</div>
+  <div class="nav-item active" onclick="navigate('overview')"><span class="nav-icon">🏠</span> Overview</div>
+  <div class="nav-item" onclick="navigate('inventory')"><span class="nav-icon">📦</span> Inventory</div>
+  <div class="nav-item" onclick="navigate('meals')"><span class="nav-icon">📅</span> Meal Planner</div>
+  <div class="nav-item" onclick="navigate('recipes')"><span class="nav-icon">🍳</span> Recipes</div>
+  <div class="nav-section">Shopping</div>
+  <div class="nav-item" onclick="navigate('shopping')"><span class="nav-icon">🛒</span> Shopping Cart</div>
+  <div class="nav-item" onclick="navigate('compare')"><span class="nav-icon">💰</span> Price Compare</div>
+  <div class="nav-section">Family</div>
+  <div class="nav-item" onclick="navigate('family')"><span class="nav-icon">👨‍👩‍👧‍👦</span> Family Preferences</div>
+  <div class="nav-item" onclick="navigate('mealprefs')"><span class="nav-icon">🥗</span> Meal Preferences</div>
+  <div class="nav-item" onclick="navigate('community')"><span class="nav-icon">👥</span> Community</div>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="user-avatar">RS</div>
+      <div>
+        <div class="user-name">Ravi Sharma</div>
+        <div class="user-role">Family Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- ═══ OVERVIEW ═══ -->
+<div class="page active" id="page-overview">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Good morning, Ravi 🙏</div>
+      <div class="page-sub">Friday · Here's your kitchen snapshot</div>
+    </div>
+    <button class="btn btn-primary" onclick="navigate('shopping')">🛒 View Cart</button>
+  </div>
+  <div class="ai-strip">
+    <div class="ai-icon">🤖</div>
+    <div class="ai-text"><strong>AI Insight:</strong> Mustard seeds are out — needed for today's sambar. Milk consumption up 40% this week. Bread hasn't been used in 2 weeks — reduce next order.</div>
+    <button class="btn btn-secondary" onclick="navigate('shopping')" style="white-space:nowrap;font-size:12px;">Fix now</button>
+  </div>
+  <div class="grid-4" style="margin-bottom:1.5rem;">
+    <div class="metric-card">
+      <div class="metric-label">Items Tracked</div>
+      <div class="metric-value">47</div>
+      <div class="metric-note up">↑ 4 from last order</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Weekly Spend</div>
+      <div class="metric-value">₹1,840</div>
+      <div class="metric-note up">Saved ₹320 via compare</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Meals Planned</div>
+      <div class="metric-value">14</div>
+      <div class="metric-note">This week · 2 pending</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">Low / Out of Stock</div>
+      <div class="metric-value">3 / 1</div>
+      <div class="metric-note down">Action needed</div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div class="card-title">Today's Meals <span class="badge badge-saffron">AI Suggested</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--cream);border-radius:var(--r-sm);cursor:pointer;" onclick="navigate('recipes');setTimeout(()=>openRecipe(0),80)">
+          <span style="font-size:24px;">🌅</span>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;">Idli Sambar <span class="meal-link">↗ View recipe</span></div>
+            <div style="font-size:11px;color:var(--ink-faint);">Breakfast · Serves 4 · <span style="color:var(--green);font-weight:500;">✓ All ingredients available</span></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--cream);border-radius:var(--r-sm);cursor:pointer;" onclick="navigate('recipes');setTimeout(()=>openRecipe(2),80)">
+          <span style="font-size:24px;">☀️</span>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;">Rasam Rice + Papad <span class="meal-link">↗ View recipe</span></div>
+            <div style="font-size:11px;color:var(--ink-faint);">Lunch · Serves 4 · <span style="color:var(--red);font-weight:500;">⚠ 1 item low (mustard seeds)</span></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--cream);border-radius:var(--r-sm);cursor:pointer;" onclick="navigate('recipes');setTimeout(()=>openRecipe(8),80)">
+          <span style="font-size:24px;">🌙</span>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:600;">Veg Korma + Roti <span class="meal-link">↗ View recipe</span></div>
+            <div style="font-size:11px;color:var(--ink-faint);">Dinner · Serves 5 · <span style="color:var(--green);font-weight:500;">✓ All ingredients available</span></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:10px;font-size:13px;" onclick="navigate('meals')">Full week planner →</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Stock Health</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Toor dal</span><span style="color:var(--green);font-weight:600;">80%</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:80%;background:var(--green);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Rice (Sona Masoori)</span><span style="color:var(--green);font-weight:600;">65%</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:65%;background:var(--green);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Coconut milk</span><span style="color:var(--saffron);font-weight:600;">22%</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:22%;background:var(--saffron);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Curry leaves</span><span style="color:var(--saffron);font-weight:600;">18%</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:18%;background:var(--saffron);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Mustard seeds</span><span style="color:var(--red);font-weight:600;">Out of stock</span></div><div class="stock-bar"><div class="stock-bar-fill" style="width:3%;background:var(--red);"></div></div></div>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:10px;font-size:13px;" onclick="navigate('inventory')">Manage inventory →</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Recent Email Receipts <span class="badge badge-green">Auto-parsed</span></div>
+    <div class="email-item">
+      <div class="email-platform" style="background:#ECFDF5;color:#0D6E4A;">Z</div>
+      <div class="email-info"><div class="email-subject">Zepto Order #ZPT-28471</div><div class="email-detail">2 hrs ago · 14 items extracted · ₹842 total</div></div>
+      <span class="badge badge-green">✓ Synced</span>
+    </div>
+    <div class="email-item">
+      <div class="email-platform" style="background:#FFF8E1;color:#E65100;">B</div>
+      <div class="email-info"><div class="email-subject">Blinkit Order #BL-19042</div><div class="email-detail">Yesterday · 9 items extracted · ₹621 total</div></div>
+      <span class="badge badge-green">✓ Synced</span>
+    </div>
+    <div class="email-item">
+      <div class="email-platform" style="background:#FDE8E8;color:#B71C1C;">S</div>
+      <div class="email-info"><div class="email-subject">Swiggy Instamart #SI-55283</div><div class="email-detail">3 days ago · 11 items extracted · ₹377 total</div></div>
+      <span class="badge badge-green">✓ Synced</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INVENTORY ═══ -->
+<div class="page" id="page-inventory">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Inventory</div>
+      <div class="page-sub">47 items tracked · Last updated 2 hrs ago</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-secondary" onclick="openModal('emailModal')">📧 Connect Email</button>
+      <button class="btn btn-primary" onclick="openModal('addItemModal')">+ Add Item</button>
+    </div>
+  </div>
+  <div class="ai-strip">
+    <div class="ai-icon">🤖</div>
+    <div class="ai-text"><strong>AI Pattern:</strong> You buy coconut milk weekly but only use it twice a month. Consider reducing reorder quantity. Mustard seeds run out every 18 days on average.</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap;">
+    <span class="tag active" onclick="filterInv(this,'all')">All (47)</span>
+    <span class="tag" onclick="filterInv(this,'ok')">✅ In stock (43)</span>
+    <span class="tag" onclick="filterInv(this,'low')">⚠️ Low (3)</span>
+    <span class="tag" onclick="filterInv(this,'out')">❌ Out (1)</span>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table id="inventoryTable">
+      <thead>
+        <tr>
+          <th>Item</th><th>Category</th><th>Quantity</th><th>Stock</th><th>Status</th><th>Last Updated</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="inventoryBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ MEAL PLANNER ═══ -->
+<div class="page" id="page-meals">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Meal Planner</div>
+      <div class="page-sub">Week of March 24 – 30, 2025</div>
+    </div>
+    <button class="btn btn-primary" onclick="rollSurprise();openModal('surpriseModal')">🎲 Surprise Cook</button>
+  </div>
+  <div class="ai-strip">
+    <div class="ai-icon">🤖</div>
+    <div class="ai-text"><strong>AI Suggestion:</strong> Based on your inventory and Priya's (Chef) preferences, I've pre-filled South Indian meals. 2 dinners need ingredient top-ups — added to shopping list automatically.</div>
+  </div>
+  <div id="weekPlanner" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:1.5rem;"></div>
+  <div class="card">
+    <div class="card-title">Cuisine Preferences</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="cuisine-chip active" onclick="toggleCuisine(this)">🇮🇳 South Indian</span>
+      <span class="cuisine-chip" onclick="toggleCuisine(this)">🧅 Maharashtrian</span>
+      <span class="cuisine-chip" onclick="toggleCuisine(this)">🫓 North Indian</span>
+      <span class="cuisine-chip" onclick="toggleCuisine(this)">🌍 Global</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RECIPES ═══ -->
+<div class="page" id="page-recipes">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Recipes</div>
+      <div class="page-sub">Curated for your inventory &amp; family preferences</div>
+    </div>
+    <button class="btn btn-primary" onclick="rollSurprise();openModal('surpriseModal')">🎲 Surprise Cook</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this)">All Recipes</div>
+    <div class="tab" onclick="switchTab(this)">AI Picks</div>
+    <div class="tab" onclick="switchTab(this)">Regional</div>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap;">
+    <span class="tag active" onclick="filterRecipes(this,'all')">All</span>
+    <span class="tag" onclick="filterRecipes(this,'South Indian')">South Indian</span>
+    <span class="tag" onclick="filterRecipes(this,'Maharashtrian')">Maharashtrian</span>
+    <span class="tag" onclick="filterRecipes(this,'North Indian')">North Indian</span>
+    <span class="tag" onclick="filterRecipes(this,'quick')">Quick (&lt;30 min)</span>
+    <span class="tag" onclick="filterRecipes(this,'veg')">Vegetarian</span>
+  </div>
+  <div class="grid-3" id="recipeGrid"></div>
+</div>
+
+<!-- ═══ SHOPPING ═══ -->
+<div class="page" id="page-shopping">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Shopping Cart</div>
+      <div class="page-sub">Auto-generated from inventory gaps + AI suggestions</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('checkoutModal')">Checkout via Zepto →</button>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title">Cart Items <span class="badge badge-saffron" id="cartCountBadge">7 items</span></div>
+        <div id="cartList"></div>
+        <hr class="divider"/>
+        <div style="display:flex;justify-content:space-between;font-weight:600;font-size:15px;">
+          <span>Estimated Total</span><span id="cartTotal">₹0</span>
+        </div>
+      </div>
+      <button class="btn btn-secondary" style="width:100%;" onclick="openModal('addCartModal')">+ Add item manually</button>
+    </div>
+    <div class="card">
+      <div class="card-title">AI Auto-reorder Suggestions</div>
+      <div style="display:flex;flex-direction:column;gap:10px;" id="autoReorderList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRICE COMPARE ═══ -->
+<div class="page" id="page-compare">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Price Comparison</div>
+      <div class="page-sub">Your current cart across quick commerce platforms</div>
+    </div>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div class="card-title">Platform Prices (Full Cart)</div>
+      <div class="platform-row">
+        <div class="platform-icon" style="background:#ECFDF5;color:#0D6E4A;">Z</div>
+        <div class="platform-name">Zepto</div>
+        <div><div class="platform-price">₹1,240</div><span class="badge badge-green">Best deal</span></div>
+      </div>
+      <div class="platform-row">
+        <div class="platform-icon" style="background:#FFF8E1;color:#E65100;">B</div>
+        <div class="platform-name">Blinkit</div>
+        <div><div class="platform-price">₹1,298</div><span class="badge badge-gray">+₹58</span></div>
+      </div>
+      <div class="platform-row">
+        <div class="platform-icon" style="background:#FDE8E8;color:#B71C1C;">S</div>
+        <div class="platform-name">Swiggy Instamart</div>
+        <div><div class="platform-price">₹1,324</div><span class="badge badge-gray">+₹84</span></div>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:var(--green-light);border-radius:var(--r-sm);">
+        <div style="font-size:12px;color:var(--green);font-weight:600;">💡 Smart Split Saves ₹112</div>
+        <div style="font-size:12px;color:var(--ink-mid);margin-top:3px;">Fruits &amp; veggies → Blinkit (₹38 cheaper) · Staples → Zepto (best rates)</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Item-level Comparison</div>
+      <table>
+        <thead><tr><th>Item</th><th>Zepto</th><th>Blinkit</th><th>Instamart</th></tr></thead>
+        <tbody>
+          <tr><td>Toor dal 1kg</td><td style="color:var(--green);font-weight:600;">₹120</td><td>₹132</td><td>₹128</td></tr>
+          <tr><td>Milk 1L</td><td style="color:var(--green);font-weight:600;">₹60</td><td style="color:var(--green);font-weight:600;">₹60</td><td>₹65</td></tr>
+          <tr><td>Mustard seeds</td><td>₹35</td><td style="color:var(--green);font-weight:600;">₹28</td><td>₹32</td></tr>
+          <tr><td>Coconut milk</td><td style="color:var(--green);font-weight:600;">₹85</td><td>₹92</td><td>₹88</td></tr>
+          <tr><td>Curry leaves</td><td>₹15</td><td style="color:var(--green);font-weight:600;">₹12</td><td>₹14</td></tr>
+          <tr><td>Tamarind</td><td style="color:var(--green);font-weight:600;">₹45</td><td>₹48</td><td>₹50</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Frequently Compared Items</div>
+    <div style="font-size:13px;color:var(--ink-soft);">Track weekly price trends on your staples.</div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <span class="badge badge-saffron">Rice ↓ ₹8 this week</span>
+      <span class="badge badge-red">Onions ↑ ₹15</span>
+      <span class="badge badge-green">Toor dal stable</span>
+      <span class="badge badge-green">Milk stable</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FAMILY PREFERENCES ═══ -->
+<div class="page" id="page-family">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Family Preferences</div>
+      <div class="page-sub">Manage household members and profile details</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('addMemberModal')">+ Add Member</button>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div class="card-title">Household Members</div>
+      <div id="memberList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">AI Health Insights</div>
+      <div id="memberHealthInsights" class="member-insights-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MEAL PREFERENCES ═══ -->
+<div class="page" id="page-mealprefs">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Meal Preferences</div>
+      <div class="page-sub">Diet type, allergies, goals, and cuisine choices by member</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Meal Preference Matrix</div>
+    <table>
+      <thead><tr><th>Member</th><th>Diet Type</th><th>Allergies</th><th>Health Goal</th><th>Cuisine Pref</th></tr></thead>
+      <tbody id="dietTable"></tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:1rem;">
+    <div class="card-title">Top 20 Health Metrics Capture <span class="badge badge-blue" id="metricsCapturedCount">0/20 captured</span></div>
+    <div class="grid-2" style="margin-bottom:1rem;align-items:end;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label>Select Member</label>
+        <select id="healthMetricMember" onchange="loadMemberMetrics()"></select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;">
+        <span id="metricsUpdatedAt" style="font-size:12px;color:var(--ink-faint);">Not saved yet</span>
+        <button class="btn btn-secondary" onclick="exportHealthMetricsCsv()">Export CSV</button>
+        <button class="btn btn-primary" onclick="saveMemberMetrics()">Save Metrics</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-bottom:1rem;padding:10px;border:1px dashed var(--border);border-radius:var(--r-sm);background:var(--cream);">
+      <div style="flex:1;min-width:240px;">
+        <label style="margin-bottom:4px;">Upload Health Report (Mock)</label>
+        <input type="file" id="healthReportFile" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.doc,.docx"/>
+      </div>
+      <button class="btn btn-secondary" onclick="mockUploadHealthReport()">Upload & Auto-fill</button>
+      <span id="healthReportMockNote" style="font-size:12px;color:var(--ink-faint);">No report uploaded</span>
+    </div>
+    <div class="health-metrics-grid" id="healthMetricsFields"></div>
+    <div class="health-metric-summary" id="healthMetricSummary"></div>
+    <div style="margin-top:1rem;">
+      <div class="card-title" style="margin-bottom:0.6rem;">Health Parameter History by Upload Date <span class="badge badge-gray" id="healthUploadHistoryCount">0 uploads</span></div>
+      <table>
+        <thead><tr><th>Uploaded On</th><th>Report</th><th>Captured</th><th>Snapshot</th></tr></thead>
+        <tbody id="healthUploadHistoryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COMMUNITY ═══ -->
+<div class="page" id="page-community">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Community</div>
+      <div class="page-sub">Share recipes and discover from families nearby</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('postModal')">+ Share Recipe</button>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.5rem;">
+    <div>
+      <div style="display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap;">
+        <span class="tag active" onclick="filterCommunity(this,'all')">All</span>
+        <span class="tag" onclick="filterCommunity(this,'South Indian')">South Indian</span>
+        <span class="tag" onclick="filterCommunity(this,'Maharashtrian')">Maharashtrian</span>
+        <span class="tag" onclick="filterCommunity(this,'North Indian')">North Indian</span>
+        <span class="tag" onclick="filterCommunity(this,'Vegetarian')">Vegetarian</span>
+      </div>
+      <div id="communityFeed"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="card">
+        <div class="card-title">Your Groups</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--cream);border-radius:var(--r-sm);">
+            <div><div style="font-size:13px;font-weight:500;">South Indian Cooks</div><div style="font-size:11px;color:var(--ink-faint);">2,341 members</div></div>
+            <span class="badge badge-green">Joined</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--cream);border-radius:var(--r-sm);">
+            <div><div style="font-size:13px;font-weight:500;">Bangalore Families</div><div style="font-size:11px;color:var(--ink-faint);">892 members</div></div>
+            <span class="badge badge-green">Joined</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px;background:var(--cream);border-radius:var(--r-sm);">
+            <div><div style="font-size:13px;font-weight:500;">Healthy Meal Planners</div><div style="font-size:11px;color:var(--ink-faint);">4,120 members</div></div>
+            <button class="btn btn-secondary" style="font-size:11px;padding:4px 10px;" onclick="joinGroup(this)">Join</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Trending This Week</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="font-size:13px;padding:6px 8px;background:var(--cream);border-radius:6px;cursor:pointer;" onclick="showToast('Pesarattu recipe opened!')">🔥 Pesarattu (40 shares)</div>
+          <div style="font-size:13px;padding:6px 8px;background:var(--cream);border-radius:6px;cursor:pointer;" onclick="showToast('Puran Poli recipe opened!')">🔥 Puran Poli (28 shares)</div>
+          <div style="font-size:13px;padding:6px 8px;background:var(--cream);border-radius:6px;cursor:pointer;" onclick="showToast('Dal Makhani recipe opened!')">🔥 Dal Makhani (22 shares)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- Add Inventory Item -->
+<div class="modal-bg" id="addItemModal">
+  <div class="modal">
+    <div class="modal-title">Add Inventory Item</div>
+    <div class="form-group"><label>Item Name</label><input type="text" id="newItemName" placeholder="e.g. Urad dal"/></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Quantity</label><input type="number" id="newItemQty" placeholder="500"/></div>
+      <div class="form-group"><label>Unit</label>
+        <select id="newItemUnit"><option>g</option><option>kg</option><option>L</option><option>ml</option><option>pcs</option><option>cans</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Category</label>
+      <select id="newItemCategory">
+        <option>Dal &amp; Lentils</option><option>Rice &amp; Grains</option><option>Spices</option><option>Oils &amp; Ghee</option><option>Vegetables</option><option>Dairy</option><option>Snacks &amp; Packaged</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:0.5rem;">
+      <button class="btn btn-primary" style="flex:1;" onclick="addInventoryItem()">Add Item</button>
+      <button class="btn btn-secondary" onclick="closeModal('addItemModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Cart Item -->
+<div class="modal-bg" id="addCartModal">
+  <div class="modal">
+    <div class="modal-title">Add to Cart</div>
+    <div class="form-group"><label>Item Name</label><input type="text" id="newCartName" placeholder="e.g. Paneer"/></div>
+    <div class="grid-2">
+      <div class="form-group"><label>Quantity</label><input type="number" id="newCartQty" placeholder="1"/></div>
+      <div class="form-group"><label>Unit</label><input type="text" id="newCartUnit" placeholder="e.g. 200g pack"/></div>
+    </div>
+    <div class="form-group"><label>Estimated Price (₹)</label><input type="number" id="newCartPrice" placeholder="80"/></div>
+    <div style="display:flex;gap:8px;margin-top:0.5rem;">
+      <button class="btn btn-primary" style="flex:1;" onclick="addCartItem()">Add to Cart</button>
+      <button class="btn btn-secondary" onclick="closeModal('addCartModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Email Connect -->
+<div class="modal-bg" id="emailModal">
+  <div class="modal">
+    <div class="modal-title">📧 Connect Email</div>
+    <p style="font-size:13px;color:var(--ink-soft);margin-bottom:1.25rem;">Allow Digital Kitchen to read grocery receipts from Zepto, Blinkit, and Swiggy Instamart. We only read order confirmation emails.</p>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1.25rem;">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--cream);border-radius:var(--r-md);">
+        <div style="width:36px;height:36px;background:#FDE8E8;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:18px;">G</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Gmail</div><div style="font-size:11px;color:var(--ink-faint);">ravi@sharma.family</div></div>
+        <span class="badge badge-green">Connected</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--cream);border-radius:var(--r-md);">
+        <div style="width:36px;height:36px;background:#E8F0FB;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:18px;">O</div>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">Outlook</div><div style="font-size:11px;color:var(--ink-faint);">Not connected</div></div>
+        <button class="btn btn-secondary" style="font-size:12px;padding:5px 12px;" onclick="showToast('Outlook connected ✓');this.parentNode.querySelector('.btn').remove();this.parentNode.querySelector('div:last-of-type').innerHTML='<span class=badge badge-green>Connected</span>'">Connect</button>
+      </div>
+    </div>
+    <div style="padding:10px;background:var(--saffron-light);border-radius:var(--r-sm);font-size:12px;color:var(--ink-mid);margin-bottom:1rem;">
+      🔒 We use read-only access. No emails are stored. Only grocery order data is extracted.
+    </div>
+    <button class="btn btn-secondary" style="width:100%;" onclick="closeModal('emailModal')">Close</button>
+  </div>
+</div>
+
+<!-- Surprise Cook -->
+<div class="modal-bg" id="surpriseModal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:60px;margin-bottom:0.75rem;" id="surpriseEmoji">🎲</div>
+    <div class="modal-title" id="surpriseMeal" style="text-align:center;">Rolling...</div>
+    <div style="font-size:13px;color:var(--ink-soft);margin-bottom:0.5rem;" id="surpriseCuisine"></div>
+    <div style="font-size:13px;color:var(--ink-mid);margin-bottom:1.25rem;" id="surpriseDesc"></div>
+    <div style="background:var(--cream);border-radius:var(--r-md);padding:1rem;margin-bottom:1.25rem;text-align:left;" id="surpriseIngredients"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="rollSurprise()">🎲 Roll again</button>
+      <button class="btn btn-secondary" onclick="closeModal('surpriseModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Recipe Detail -->
+<div class="modal-bg" id="recipeModal">
+  <div class="modal">
+    <div style="font-size:48px;text-align:center;margin-bottom:0.75rem;" id="recipeDetailEmoji"></div>
+    <div class="modal-title" id="recipeDetailName"></div>
+    <div style="font-size:12px;color:var(--ink-faint);margin-bottom:0.5rem;" id="recipeDetailMeta"></div>
+    <div style="margin-bottom:1rem;" id="recipeDetailAvail"></div>
+    <div style="font-size:13px;color:var(--ink-mid);line-height:1.7;margin-bottom:1rem;" id="recipeDetailDesc"></div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Ingredients</div>
+    <div style="font-size:13px;color:var(--ink-mid);margin-bottom:1.25rem;" id="recipeDetailIngredients"></div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:6px;">Steps</div>
+    <div style="font-size:13px;color:var(--ink-mid);line-height:1.8;" id="recipeDetailSteps"></div>
+    <div style="display:flex;gap:8px;margin-top:1.25rem;">
+      <button class="btn btn-primary" style="flex:1;" id="addRecipeToMeal" onclick="showToast('Added to today\'s meal plan ✓');closeModal('recipeModal')">+ Add to meal plan</button>
+      <button class="btn btn-secondary" onclick="closeModal('recipeModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Member -->
+<div class="modal-bg" id="addMemberModal">
+  <div class="modal">
+    <div class="modal-title">Add Household Member</div>
+    <div class="form-group"><label>Name</label><input type="text" id="newMemberName" placeholder="e.g. Kavya"/></div>
+    <div class="form-group"><label>Role</label>
+      <select id="newMemberRole"><option>Family</option><option>Chef</option><option>Family Admin</option></select>
+    </div>
+    <div class="form-group"><label>Diet Type</label>
+      <select id="newMemberDiet"><option>Vegetarian</option><option>Non-Vegetarian</option><option>Vegan</option><option>Eggetarian</option></select>
+    </div>
+    <div class="form-group"><label>Allergies (comma separated)</label><input type="text" id="newMemberAllergies" placeholder="e.g. peanuts, gluten"/></div>
+    <div class="form-group"><label>Cuisine Preference</label>
+      <select id="newMemberCuisine"><option>South Indian</option><option>North Indian</option><option>Maharashtrian</option><option>Mixed</option><option>Anything</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:0.5rem;">
+      <button class="btn btn-primary" style="flex:1;" onclick="addMember()">Add Member</button>
+      <button class="btn btn-secondary" onclick="closeModal('addMemberModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Member -->
+<div class="modal-bg" id="editMemberModal">
+  <div class="modal">
+    <div class="modal-title">Edit Member</div>
+    <input type="hidden" id="editMemberIdx"/>
+    <div class="form-group"><label>Name</label><input type="text" id="editMemberName"/></div>
+    <div class="form-group"><label>Diet Type</label>
+      <select id="editMemberDiet"><option>Vegetarian</option><option>Non-Vegetarian</option><option>Vegan</option><option>Eggetarian</option></select>
+    </div>
+    <div class="form-group"><label>Health Goal</label><input type="text" id="editMemberGoal"/></div>
+    <div class="form-group"><label>Cuisine Preference</label>
+      <select id="editMemberCuisine"><option>South Indian</option><option>North Indian</option><option>Maharashtrian</option><option>Mixed</option><option>Anything</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:0.5rem;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveEditMember()">Save Changes</button>
+      <button class="btn btn-secondary" onclick="closeModal('editMemberModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Share Recipe (Community) -->
+<div class="modal-bg" id="postModal">
+  <div class="modal">
+    <div class="modal-title">Share a Recipe</div>
+    <div class="form-group"><label>Recipe Name</label><input type="text" id="postRecipeName" placeholder="e.g. Grandma's Bisibele Bath"/></div>
+    <div class="form-group"><label>Your Note / Story</label><textarea id="postContent" rows="3" placeholder="Share what makes this special..."></textarea></div>
+    <div class="form-group"><label>Cuisine</label>
+      <select id="postCuisine"><option>South Indian</option><option>Maharashtrian</option><option>North Indian</option><option>Global</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:0.5rem;">
+      <button class="btn btn-primary" style="flex:1;" onclick="submitPost()">Share</button>
+      <button class="btn btn-secondary" onclick="closeModal('postModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout -->
+<div class="modal-bg" id="checkoutModal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:48px;margin-bottom:0.75rem;">🛒</div>
+    <div class="modal-title" style="text-align:center;">Order via Zepto</div>
+    <div style="font-size:13px;color:var(--ink-soft);margin-bottom:1rem;">Best price for your cart · Estimated ₹1,240</div>
+    <div style="padding:10px;background:var(--green-light);border-radius:var(--r-sm);font-size:13px;color:var(--green);font-weight:500;margin-bottom:1.25rem;">You save ₹84 vs Swiggy Instamart</div>
+    <p style="font-size:13px;color:var(--ink-faint);margin-bottom:1.25rem;">In production, this would open Zepto with your cart pre-filled via their partner API.</p>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="showToast('Order placed! Estimated delivery in 12 min 🚀');closeModal('checkoutModal')">Confirm Order</button>
+      <button class="btn btn-secondary" onclick="closeModal('checkoutModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Meal Slot Edit -->
+<div class="modal-bg" id="mealSlotModal">
+  <div class="modal">
+    <div class="modal-title" id="mealSlotTitle">Edit Meal</div>
+    <input type="hidden" id="mealSlotDay"/>
+    <input type="hidden" id="mealSlotType"/>
+    <div class="form-group"><label>Choose a recipe</label>
+      <select id="mealSlotRecipe">
+        <option value="">-- Select recipe --</option>
+      </select>
+    </div>
+    <div style="font-size:12px;color:var(--ink-soft);margin:-8px 0 12px;">Or type a custom meal name:</div>
+    <div class="form-group"><input type="text" id="mealSlotCustom" placeholder="e.g. Poha, Khichdi..."/></div>
+    <div style="display:flex;gap:8px;margin-top:0.5rem;">
+      <button class="btn btn-primary" style="flex:1;" onclick="saveMealSlot()">Save</button>
+      <button class="btn btn-danger" onclick="clearMealSlot()">Clear</button>
+      <button class="btn btn-secondary" onclick="closeModal('mealSlotModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+const inventory = [
+  {name:'Toor dal',category:'Dal & Lentils',qty:'800',unit:'g',pct:80,status:'ok',updated:'2 hrs ago'},
+  {name:'Rice (Sona Masoori)',category:'Rice & Grains',qty:'3.2',unit:'kg',pct:65,status:'ok',updated:'2 hrs ago'},
+  {name:'Coconut milk',category:'Dairy',qty:'1',unit:'can',pct:22,status:'low',updated:'2 hrs ago'},
+  {name:'Curry leaves',category:'Spices',qty:'~10',unit:'leaves',pct:18,status:'low',updated:'2 hrs ago'},
+  {name:'Mustard seeds',category:'Spices',qty:'0',unit:'g',pct:0,status:'out',updated:'Today'},
+  {name:'Tamarind paste',category:'Spices',qty:'250',unit:'g',pct:55,status:'ok',updated:'Yesterday'},
+  {name:'Milk',category:'Dairy',qty:'2',unit:'L',pct:70,status:'ok',updated:'Today'},
+  {name:'Urad dal',category:'Dal & Lentils',qty:'600',unit:'g',pct:60,status:'ok',updated:'3 days ago'},
+  {name:'Ghee',category:'Oils & Ghee',qty:'400',unit:'g',pct:40,status:'ok',updated:'3 days ago'},
+  {name:'Turmeric powder',category:'Spices',qty:'100',unit:'g',pct:50,status:'ok',updated:'1 week ago'},
+  {name:'Red chilli powder',category:'Spices',qty:'80',unit:'g',pct:40,status:'ok',updated:'1 week ago'},
+  {name:'Coriander powder',category:'Spices',qty:'120',unit:'g',pct:60,status:'ok',updated:'1 week ago'},
+  {name:'Rava (Semolina)',category:'Rice & Grains',qty:'500',unit:'g',pct:50,status:'ok',updated:'1 week ago'},
+  {name:'Coconut (grated)',category:'Vegetables',qty:'200',unit:'g',pct:20,status:'low',updated:'Today'},
+  {name:'Bread',category:'Snacks & Packaged',qty:'1',unit:'loaf',pct:90,status:'ok',updated:'Yesterday'},
+];
+
+const cartItems = [
+  {name:'Mustard seeds',qty:1,unit:'100g pack',price:35},
+  {name:'Curry leaves',qty:2,unit:'bunch',price:12},
+  {name:'Coconut milk',qty:3,unit:'can 400ml',price:85},
+  {name:'Milk',qty:2,unit:'litre',price:60},
+  {name:'Toor dal',qty:1,unit:'kg',price:120},
+  {name:'Tamarind paste',qty:1,unit:'200g',price:45},
+  {name:'Urad dal',qty:1,unit:'500g',price:70},
+];
+
+const recipes = [
+  {name:'Idli Sambar',emoji:'🥘',cuisine:'South Indian',time:'45 min',timeMin:45,diet:'Veg',serves:4,available:true,
+   desc:'Fluffy steamed idlis with rich tangy sambar and coconut chutney — the quintessential South Indian breakfast.',
+   ingredients:'Idli batter, toor dal, tamarind, mustard seeds, curry leaves, tomatoes, onion, mixed vegetables',
+   steps:'1. Ferment batter overnight. 2. Steam idlis 12 min. 3. Temper mustard seeds. 4. Add dal, tamarind, veggies. 5. Simmer 20 min. 6. Serve hot.'},
+  {name:'Masala Dosa',emoji:'🫓',cuisine:'South Indian',time:'30 min',timeMin:30,diet:'Veg',serves:3,available:true,
+   desc:'Crispy crepe with spiced potato filling, served with sambar and three chutneys.',
+   ingredients:'Dosa batter, potatoes, onion, mustard seeds, curry leaves, turmeric, green chilli',
+   steps:'1. Spread batter thin on hot griddle. 2. Cook potato masala. 3. Fill and fold. 4. Serve with chutneys.'},
+  {name:'Rasam',emoji:'🍵',cuisine:'South Indian',time:'20 min',timeMin:20,diet:'Veg',serves:4,available:false,
+   desc:'Thin, peppery tomato-tamarind soup — the ultimate comfort food and digestive aid.',
+   ingredients:'Tamarind, tomatoes, pepper, cumin, curry leaves, mustard seeds, toor dal water',
+   steps:'1. Extract tamarind water. 2. Add crushed tomatoes. 3. Add spices and tempering. 4. Simmer 10 min.'},
+  {name:'Puran Poli',emoji:'🫓',cuisine:'Maharashtrian',time:'60 min',timeMin:60,diet:'Veg',serves:6,available:true,
+   desc:'Sweet flatbread stuffed with jaggery and chana dal — a festive Maharashtrian classic.',
+   ingredients:'Whole wheat flour, chana dal, jaggery, cardamom, ghee, turmeric',
+   steps:'1. Cook chana dal with jaggery. 2. Mash into filling. 3. Stuff in dough. 4. Roll and cook on tawa with ghee.'},
+  {name:'Misal Pav',emoji:'🥘',cuisine:'Maharashtrian',time:'40 min',timeMin:40,diet:'Veg',serves:4,available:true,
+   desc:'Spicy sprouted moth bean curry topped with farsan, onions and lemon — a Pune favourite.',
+   ingredients:'Moth beans (sprouted), onion, tomato, farsan, pav, coconut, spices',
+   steps:'1. Pressure cook sprouts. 2. Make kat (gravy) with coconut masala. 3. Combine. 4. Top with farsan and onion. 5. Serve with pav.'},
+  {name:'Butter Chicken',emoji:'🍗',cuisine:'North Indian',time:'50 min',timeMin:50,diet:'Non-veg',serves:4,available:true,
+   desc:'Tender chicken in a velvety tomato-butter-cream sauce. The most beloved North Indian dish worldwide.',
+   ingredients:'Chicken, tomatoes, butter, cream, cashews, spices, ginger, garlic',
+   steps:'1. Marinate chicken in yogurt and spices. 2. Grill or pan-cook. 3. Make tomato-cashew gravy. 4. Add cream and butter. 5. Simmer together.'},
+  {name:'Dal Tadka',emoji:'🥣',cuisine:'North Indian',time:'30 min',timeMin:30,diet:'Veg',serves:4,available:true,
+   desc:'Yellow toor dal with a fiery ghee tempering of cumin, garlic and dried red chillies.',
+   ingredients:'Toor dal, ghee, cumin, garlic, dried red chilli, turmeric, onion, tomato',
+   steps:'1. Pressure cook toor dal. 2. Season with turmeric and salt. 3. Prepare tempering in ghee. 4. Pour over dal.'},
+  {name:'Upma',emoji:'🍚',cuisine:'South Indian',time:'20 min',timeMin:20,diet:'Veg',serves:3,available:false,
+   desc:'Savory semolina porridge with vegetables, curry leaves and green chilli — a quick South Indian breakfast.',
+   ingredients:'Rava, onion, green chilli, curry leaves, mustard seeds, peas, carrot, ghee',
+   steps:'1. Dry roast rava. 2. Temper mustard seeds and curry leaves. 3. Sauté veggies. 4. Add water and rava. 5. Stir and cook 5 min.'},
+  {name:'Veg Korma',emoji:'🥗',cuisine:'North Indian',time:'40 min',timeMin:40,diet:'Veg',serves:5,available:true,
+   desc:'Mixed vegetables in a mild, creamy coconut and cashew gravy. Pairs perfectly with roti or paratha.',
+   ingredients:'Mixed vegetables, coconut milk, cashews, onion, tomato, cream, whole spices',
+   steps:'1. Make cashew-coconut paste. 2. Sauté onion-tomato base. 3. Add veggies and paste. 4. Pour coconut milk. 5. Simmer until thick.'},
+];
+
+const surpriseMeals = [
+  {name:'Bisibele Bath',emoji:'🍲',cuisine:'Karnataka · South Indian',desc:'A comforting one-pot dish of rice, lentils, and vegetables.',ingredients:'Rice, toor dal, mixed vegetables, tamarind, bisibele bath powder, ghee, cashews'},
+  {name:'Pesarattu',emoji:'🥞',cuisine:'Andhra · South Indian',desc:'Crispy green moong dal dosas — protein-packed.',ingredients:'Green moong dal, ginger, cumin, green chilli, onion, coriander'},
+  {name:'Vada Pav',emoji:'🍔',cuisine:'Maharashtra',desc:'Mumbai\'s beloved street food — spiced potato patty in a soft bun.',ingredients:'Potatoes, besan, pav bread, green chutney, tamarind chutney, garlic chutney'},
+  {name:'Chole Bhature',emoji:'🫓',cuisine:'Punjab · North Indian',desc:'Spicy chickpea curry with deep-fried fluffy bread.',ingredients:'Chickpeas, onion, tomato, spices, maida, yogurt, oil'},
+  {name:'Sambar Rice',emoji:'🍚',cuisine:'Tamil Nadu · South Indian',desc:'Hot sambar poured over steaming rice with pappad and pickle.',ingredients:'Rice, toor dal, tamarind, mixed vegetables, sambar powder, curry leaves'},
+];
+
+const members = [
+  {name:'Ravi Sharma',role:'Family Admin',diet:'Vegetarian',allergies:['None'],goal:'Weight maintenance',cuisine:'South Indian',color:'#E8860A',isChef:false},
+  {name:'Priya',role:'Chef',diet:'Vegetarian',allergies:['None'],goal:'Balanced diet',cuisine:'South Indian',color:'#C1440E',isChef:true,chefNote:'Karnataka & South Indian specialist'},
+  {name:'Ananya',role:'Family',diet:'Vegetarian',allergies:['Lactose'],goal:'Growth & nutrition',cuisine:'Mixed',color:'#5B7FA6',isChef:false},
+  {name:'Arjun (Kid)',role:'Family',diet:'Non-Vegetarian',allergies:['Nuts'],goal:'High protein',cuisine:'Anything',color:'#2D7A4F',isChef:false},
+];
+
+const memberHealthInsightsData = {
+  'Ravi Sharma': {
+    good: 'Protein intake balanced. Daily hydration improved to 2.1L average.',
+    watch: 'Sodium intake trending high. Prefer fresh chutneys over pickle 3 days this week.'
+  },
+  'Priya': {
+    good: 'Good sleep consistency and stable blood pressure pattern.',
+    watch: 'Long kitchen hours may reduce meal timing regularity. Add mid-shift fruit snack.'
+  },
+  'Ananya': {
+    good: 'Great activity levels and strong fiber intake from fruits and vegetables.',
+    watch: 'Lactose sensitivity noted. Maintain calcium via curd alternatives and paneer limits.'
+  },
+  'Arjun (Kid)': {
+    good: 'Excellent step count and protein trend improving for growth goals.',
+    watch: 'Keep sugar-heavy snacks limited on weekdays; continue balanced evening meal.'
+  },
+};
+
+const healthMetricDefs = [
+  {key:'weightKg',label:'Weight',unit:'kg'},
+  {key:'heightCm',label:'Height',unit:'cm'},
+  {key:'bmi',label:'BMI',unit:'kg/m2'},
+  {key:'bodyFatPct',label:'Body Fat',unit:'%'},
+  {key:'waistCm',label:'Waist Circumference',unit:'cm'},
+  {key:'bpSystolic',label:'Blood Pressure (Systolic)',unit:'mmHg'},
+  {key:'bpDiastolic',label:'Blood Pressure (Diastolic)',unit:'mmHg'},
+  {key:'restingHeartRate',label:'Resting Heart Rate',unit:'bpm'},
+  {key:'oxygenSat',label:'Oxygen Saturation',unit:'%'},
+  {key:'fastingGlucose',label:'Fasting Glucose',unit:'mg/dL'},
+  {key:'hba1c',label:'HbA1c',unit:'%'},
+  {key:'totalChol',label:'Total Cholesterol',unit:'mg/dL'},
+  {key:'ldl',label:'LDL',unit:'mg/dL'},
+  {key:'hdl',label:'HDL',unit:'mg/dL'},
+  {key:'triglycerides',label:'Triglycerides',unit:'mg/dL'},
+  {key:'sleepHours',label:'Sleep Duration',unit:'hours'},
+  {key:'stepsPerDay',label:'Steps Per Day',unit:'steps'},
+  {key:'waterIntakeL',label:'Water Intake',unit:'L/day'},
+  {key:'calorieIntake',label:'Calories Intake',unit:'kcal/day'},
+  {key:'proteinIntakeG',label:'Protein Intake',unit:'g/day'},
+];
+
+const memberHealthMetrics = {
+  'Ravi Sharma': {weightKg:'74',heightCm:'173',bmi:'24.7',bpSystolic:'128',bpDiastolic:'82',sleepHours:'6.7',stepsPerDay:'6800',waterIntakeL:'2.1',proteinIntakeG:'72'},
+  'Priya': {weightKg:'62',heightCm:'162',bmi:'23.6',bpSystolic:'118',bpDiastolic:'76',sleepHours:'7.2',stepsPerDay:'7400',waterIntakeL:'2.4',proteinIntakeG:'68'},
+  'Ananya': {weightKg:'34',heightCm:'139',bmi:'17.6',sleepHours:'8.6',stepsPerDay:'9100',waterIntakeL:'1.6',proteinIntakeG:'42'},
+  'Arjun (Kid)': {weightKg:'37',heightCm:'142',bmi:'18.3',sleepHours:'8.2',stepsPerDay:'10300',waterIntakeL:'1.7',proteinIntakeG:'50'},
+};
+
+const memberMetricsUpdatedAt = {};
+const memberHealthUploadHistory = {
+  'Ravi Sharma': [
+    {
+      uploadedAt: new Date('2026-03-28T09:15:00').getTime(),
+      reportName: 'annual-checkup-ravi.pdf',
+      snapshot: {weightKg:'74',bmi:'24.7',bpSystolic:'126',bpDiastolic:'82',fastingGlucose:'92',hba1c:'5.7'}
+    }
+  ],
+};
+
+const communityPosts = [
+  {name:'Sunita Rao',initials:'SR',region:'Mysuru · South Indian',recipe:'Grandma\'s Bisi Bele Bath',content:'This recipe has been in my family for 4 generations. The secret is a homemade spice blend roasted fresh every time. No shortcuts!',likes:42,comments:8,cuisine:'South Indian'},
+  {name:'Meera Joshi',initials:'MJ',region:'Pune · Maharashtrian',recipe:'Authentic Puran Poli',content:'Making puran poli for Holi! The key is getting the right ratio of chana dal to jaggery. I use 1:1 and add a pinch of nutmeg — try it!',likes:31,comments:5,cuisine:'Maharashtrian'},
+  {name:'Arjun Khanna',initials:'AK',region:'Delhi · North Indian',recipe:'Dal Makhani 12-hour version',content:'Most people make it in 30 min. Real dal makhani needs at least 12 hours of slow cooking. Sharing my family recipe from Old Delhi.',likes:87,comments:19,cuisine:'North Indian'},
+];
+
+const weekDays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const mealPlan = {
+  Mon:{breakfast:'Idli Sambar',lunch:'Rasam Rice',dinner:'Dal Tadka + Roti'},
+  Tue:{breakfast:'Upma',lunch:'Sambar Rice',dinner:'Veg Korma + Roti'},
+  Wed:{breakfast:'Masala Dosa',lunch:'Dal Tadka + Rice',dinner:''},
+  Thu:{breakfast:'Poha',lunch:'',dinner:'Butter Chicken + Rice'},
+  Fri:{breakfast:'Idli',lunch:'Rasam Rice',dinner:'Veg Korma'},
+  Sat:{breakfast:'Masala Dosa',lunch:'Misal Pav',dinner:'Chole Bhature'},
+  Sun:{breakfast:'',lunch:'Bisibele Bath',dinner:'Puran Poli'},
+};
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + page);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + page + "'")) n.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+}
+
+// ══════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Close modal on backdrop click
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function switchAuth(view) {
+  document.querySelectorAll('.auth-view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById(`auth-${view}`);
+  if (target) target.classList.add('active');
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const name = document.getElementById('registerName').value.trim();
+  const email = document.getElementById('registerEmail').value.trim();
+  const password = document.getElementById('registerPassword').value.trim();
+  const confirm = document.getElementById('registerConfirmPassword').value.trim();
+
+  if (!name || !email || !password || !confirm) {
+    showToast('Please fill all registration fields');
+    return;
+  }
+  if (password !== confirm) {
+    showToast('Passwords do not match');
+    return;
+  }
+
+  document.getElementById('loginEmail').value = email;
+  document.getElementById('loginPassword').value = password;
+  switchAuth('login');
+  showToast('Registration successful. Please login ✓');
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value.trim();
+  if (!email || !password) {
+    showToast('Please enter email and password');
+    return;
+  }
+
+  const authShell = document.getElementById('authShell');
+  const mainApp = document.getElementById('mainApp');
+  if (authShell) authShell.style.display = 'none';
+  if (mainApp) mainApp.style.display = 'flex';
+  navigate('overview');
+  showToast('Logged in successfully. Welcome to Digital Kitchen ✓');
+}
+
+// ══════════════════════════════════════════
+// INVENTORY
+// ══════════════════════════════════════════
+function renderInventory(filter='all') {
+  const tbody = document.getElementById('inventoryBody');
+  const items = filter === 'all' ? inventory : inventory.filter(i => i.status === filter);
+  tbody.innerHTML = items.map((item, idx) => {
+    const sc = item.status==='ok' ? 'var(--green)' : item.status==='low' ? 'var(--saffron)' : 'var(--red)';
+    const sb = item.status==='ok' ? 'badge-green' : item.status==='low' ? 'badge-saffron' : 'badge-red';
+    const sl = item.status==='ok' ? 'In stock' : item.status==='low' ? 'Low' : 'Out';
+    const realIdx = inventory.indexOf(item);
+    return `<tr>
+      <td style="font-weight:500;">${item.name}</td>
+      <td><span class="badge badge-gray">${item.category}</span></td>
+      <td>${item.qty} ${item.unit}</td>
+      <td style="min-width:100px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="stock-bar" style="flex:1;"><div class="stock-bar-fill" style="width:${item.pct}%;background:${sc};"></div></div>
+          <span style="font-size:12px;font-weight:600;color:${sc}">${item.pct}%</span>
+        </div>
+      </td>
+      <td><span class="badge ${sb}">${sl}</span></td>
+      <td style="color:var(--ink-faint);font-size:12px;">${item.updated}</td>
+      <td style="display:flex;gap:6px;">
+        <button class="btn btn-ghost" style="padding:4px 8px;font-size:12px;" onclick="addInvToCart(${realIdx})">🛒 Cart</button>
+        <button class="btn btn-ghost" style="padding:4px 8px;font-size:12px;color:var(--red);" onclick="deleteInvItem(${realIdx})">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function filterInv(el, filter) {
+  document.querySelectorAll('#page-inventory .tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderInventory(filter);
+}
+
+function addInventoryItem() {
+  const name = document.getElementById('newItemName').value.trim();
+  const qty  = document.getElementById('newItemQty').value;
+  const unit = document.getElementById('newItemUnit').value;
+  const cat  = document.getElementById('newItemCategory').value;
+  if (!name || !qty) { showToast('Please fill item name and quantity'); return; }
+  inventory.unshift({name, category:cat, qty, unit, pct:100, status:'ok', updated:'Just now'});
+  renderInventory();
+  closeModal('addItemModal');
+  showToast(`${name} added to inventory ✓`);
+  document.getElementById('newItemName').value = '';
+  document.getElementById('newItemQty').value  = '';
+}
+
+function addInvToCart(idx) {
+  const item = inventory[idx];
+  cartItems.push({name:item.name, qty:1, unit:item.unit, price:0});
+  renderCart();
+  showToast(`${item.name} added to cart ✓`);
+}
+
+function deleteInvItem(idx) {
+  const name = inventory[idx].name;
+  inventory.splice(idx, 1);
+  renderInventory();
+  showToast(`${name} removed from inventory`);
+}
+
+// ══════════════════════════════════════════
+// CART
+// ══════════════════════════════════════════
+function renderCart() {
+  const list = document.getElementById('cartList');
+  let total = 0;
+  list.innerHTML = cartItems.map((item, i) => {
+    total += item.qty * item.price;
+    return `<div class="cart-item">
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:500;">${item.name}</div>
+        <div style="font-size:11px;color:var(--ink-faint);">${item.unit}${item.price ? ` · ₹${item.price}/unit` : ''}</div>
+      </div>
+      <div class="cart-qty">
+        <button class="qty-btn" onclick="changeQty(${i},-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${i},1)">+</button>
+      </div>
+      <div style="font-size:13px;font-weight:600;min-width:48px;text-align:right;">₹${item.qty*item.price}</div>
+      <button class="btn btn-ghost" style="padding:4px 6px;color:var(--red);" onclick="removeCartItem(${i})">✕</button>
+    </div>`;
+  }).join('');
+  document.getElementById('cartTotal').textContent = '₹' + total;
+  document.getElementById('cartCountBadge').textContent = cartItems.length + ' items';
+}
+
+function changeQty(i, d) {
+  cartItems[i].qty = Math.max(1, cartItems[i].qty + d);
+  renderCart();
+}
+
+function removeCartItem(i) {
+  cartItems.splice(i, 1);
+  renderCart();
+  showToast('Item removed from cart');
+}
+
+function addCartItem() {
+  const name  = document.getElementById('newCartName').value.trim();
+  const qty   = parseInt(document.getElementById('newCartQty').value) || 1;
+  const unit  = document.getElementById('newCartUnit').value.trim() || 'unit';
+  const price = parseFloat(document.getElementById('newCartPrice').value) || 0;
+  if (!name) { showToast('Please enter an item name'); return; }
+  cartItems.push({name, qty, unit, price});
+  renderCart();
+  closeModal('addCartModal');
+  showToast(`${name} added to cart ✓`);
+  ['newCartName','newCartQty','newCartUnit','newCartPrice'].forEach(id => document.getElementById(id).value = '');
+}
+
+function renderAutoReorder() {
+  document.getElementById('autoReorderList').innerHTML = [
+    {name:'Asafoetida (Hing)', reason:'Runs out every 3 weeks · South Indian staple', price:45},
+    {name:'Coconut (grated)',  reason:'Low stock · Used in 4 this week\'s meals',      price:40},
+    {name:'Curry leaves',      reason:'Low stock · Flagged for today\'s sambar',        price:12},
+  ].map(r => `<div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--cream);border-radius:var(--r-sm);">
+    <div style="flex:1;"><div style="font-size:13px;font-weight:500;">${r.name}</div><div style="font-size:11px;color:var(--ink-faint);">${r.reason}</div></div>
+    <button class="btn btn-primary" style="font-size:12px;padding:5px 10px;" onclick="cartItems.push({name:'${r.name}',qty:1,unit:'pack',price:${r.price}});renderCart();showToast('${r.name} added to cart ✓')">+ Add ₹${r.price}</button>
+  </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// RECIPES
+// ══════════════════════════════════════════
+let currentRecipeFilter = 'all';
+
+function renderRecipes(filter) {
+  if (filter !== undefined) currentRecipeFilter = filter;
+  const colors = ['#FDF3E3','#E6F4EC','#FFF3E0','#E8F0FB','#FAEAE4','#F3E8FF','#E6F4EC','#FDF3E3','#E8F0FB'];
+  const filtered = recipes.filter(r => {
+    if (currentRecipeFilter === 'all') return true;
+    if (currentRecipeFilter === 'quick') return r.timeMin < 30;
+    if (currentRecipeFilter === 'veg') return r.diet === 'Veg';
+    return r.cuisine === currentRecipeFilter;
+  });
+  document.getElementById('recipeGrid').innerHTML = filtered.map((r, i) => {
+    const availBadge = r.available
+      ? `<span style="font-size:10px;background:var(--green-light);color:var(--green);padding:2px 8px;border-radius:99px;font-weight:600;">✓ Available</span>`
+      : `<span style="font-size:10px;background:var(--red-light);color:var(--red);padding:2px 8px;border-radius:99px;font-weight:600;">⚠ Missing items</span>`;
+    const globalIdx = recipes.indexOf(r);
+    return `<div class="recipe-card" onclick="openRecipe(${globalIdx})">
+      <div class="recipe-banner" style="background:${colors[i % colors.length]};">${r.emoji}</div>
+      <div class="recipe-body">
+        <div class="recipe-name">${r.name}</div>
+        <div class="recipe-meta">${r.cuisine} · ${r.time} · ${r.diet} · Serves ${r.serves}</div>
+        <div style="margin-top:6px;">${availBadge}</div>
+      </div>
+    </div>`;
+  }).join('');
+  if (filtered.length === 0) {
+    document.getElementById('recipeGrid').innerHTML = '<div style="grid-column:1/-1;padding:2rem;text-align:center;color:var(--ink-faint);">No recipes found for this filter.</div>';
+  }
+}
+
+function filterRecipes(el, filter) {
+  document.querySelectorAll('#page-recipes .tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderRecipes(filter);
+}
+
+function openRecipe(i) {
+  const r = recipes[i];
+  document.getElementById('recipeDetailEmoji').textContent = r.emoji;
+  document.getElementById('recipeDetailName').textContent  = r.name;
+  document.getElementById('recipeDetailMeta').textContent  = `${r.cuisine} · ${r.time} · ${r.diet} · Serves ${r.serves}`;
+  document.getElementById('recipeDetailDesc').textContent  = r.desc;
+  document.getElementById('recipeDetailIngredients').textContent = r.ingredients;
+  document.getElementById('recipeDetailSteps').textContent = r.steps;
+  document.getElementById('recipeDetailAvail').innerHTML = r.available
+    ? `<span style="font-size:12px;background:var(--green-light);color:var(--green);padding:3px 11px;border-radius:99px;font-weight:600;">✓ All ingredients available</span>`
+    : `<span style="font-size:12px;background:var(--red-light);color:var(--red);padding:3px 11px;border-radius:99px;font-weight:600;">⚠ Some ingredients missing — check inventory</span>`;
+  openModal('recipeModal');
+}
+
+// ══════════════════════════════════════════
+// MEAL PLANNER
+// ══════════════════════════════════════════
+function renderMealPlanner() {
+  document.getElementById('weekPlanner').innerHTML = weekDays.map(day => {
+    const m = mealPlan[day];
+    return `<div class="meal-day">
+      <div class="meal-day-label">${day}</div>
+      <div class="meal-slot ${m.breakfast ? 'filled' : ''}" onclick="openMealSlot('${day}','breakfast')">
+        <div class="slot-label">☀ Breakfast</div>
+        ${m.breakfast || '<span style="color:var(--ink-faint);font-size:12px;">+ Add</span>'}
+      </div>
+      <div class="meal-slot ${m.lunch ? 'filled' : ''}" onclick="openMealSlot('${day}','lunch')">
+        <div class="slot-label">🌤 Lunch</div>
+        ${m.lunch || '<span style="color:var(--ink-faint);font-size:12px;">+ Add</span>'}
+      </div>
+      <div class="meal-slot ${m.dinner ? 'filled' : ''}" onclick="openMealSlot('${day}','dinner')">
+        <div class="slot-label">🌙 Dinner</div>
+        ${m.dinner || '<span style="color:var(--ink-faint);font-size:12px;">+ Add</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openMealSlot(day, type) {
+  document.getElementById('mealSlotDay').value  = day;
+  document.getElementById('mealSlotType').value = type;
+  document.getElementById('mealSlotTitle').textContent = `${day} — ${type.charAt(0).toUpperCase() + type.slice(1)}`;
+  // Populate recipe dropdown
+  const sel = document.getElementById('mealSlotRecipe');
+  sel.innerHTML = '<option value="">-- Select recipe --</option>' +
+    recipes.map(r => `<option value="${r.name}">${r.name}</option>`).join('');
+  const current = mealPlan[day][type];
+  document.getElementById('mealSlotCustom').value = current || '';
+  openModal('mealSlotModal');
+}
+
+function saveMealSlot() {
+  const day    = document.getElementById('mealSlotDay').value;
+  const type   = document.getElementById('mealSlotType').value;
+  const recipe = document.getElementById('mealSlotRecipe').value;
+  const custom = document.getElementById('mealSlotCustom').value.trim();
+  mealPlan[day][type] = recipe || custom || '';
+  renderMealPlanner();
+  closeModal('mealSlotModal');
+  showToast(`${day} ${type} updated ✓`);
+}
+
+function clearMealSlot() {
+  const day  = document.getElementById('mealSlotDay').value;
+  const type = document.getElementById('mealSlotType').value;
+  mealPlan[day][type] = '';
+  renderMealPlanner();
+  closeModal('mealSlotModal');
+  showToast('Meal slot cleared');
+}
+
+// ══════════════════════════════════════════
+// SURPRISE COOK
+// ══════════════════════════════════════════
+function rollSurprise() {
+  const m = surpriseMeals[Math.floor(Math.random() * surpriseMeals.length)];
+  document.getElementById('surpriseMeal').textContent = m.name;
+  document.getElementById('surpriseEmoji').textContent = m.emoji;
+  document.getElementById('surpriseCuisine').textContent = m.cuisine;
+  document.getElementById('surpriseDesc').textContent = m.desc;
+  document.getElementById('surpriseIngredients').innerHTML =
+    `<div style="font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:4px;">Ingredients</div>
+     <div style="font-size:13px;color:var(--ink-mid);">${m.ingredients}</div>`;
+}
+
+// ══════════════════════════════════════════
+// MEMBERS
+// ══════════════════════════════════════════
+function renderMembers() {
+  document.getElementById('memberList').innerHTML = members.map((m, i) => `
+    <div class="member-card">
+      <div class="member-avatar" style="background:${m.color}20;color:${m.color};">${m.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;">${m.name}
+          ${m.isChef ? `<span style="font-size:10px;background:var(--terra-light);color:var(--terracotta);padding:1px 7px;border-radius:99px;font-weight:600;margin-left:4px;">👨‍🍳 Chef</span>` : ''}
+        </div>
+        <div style="font-size:11px;color:var(--ink-faint);">${m.role} · ${m.diet}${m.chefNote ? ' · ' + m.chefNote : ''}</div>
+      </div>
+      <span class="badge badge-gray">${m.cuisine}</span>
+      <button class="btn btn-ghost" style="padding:4px 8px;font-size:12px;" onclick="openEditMember(${i})">✏</button>
+      <button class="btn btn-ghost" style="padding:4px 8px;font-size:12px;color:var(--red);" onclick="deleteMember(${i})">✕</button>
+    </div>`).join('');
+
+  document.getElementById('dietTable').innerHTML = members.map((m, i) => `<tr>
+    <td style="font-weight:500;">${m.name}${m.isChef ? `<span style="font-size:10px;background:var(--terra-light);color:var(--terracotta);padding:1px 7px;border-radius:99px;font-weight:600;margin-left:4px;">Chef</span>` : ''}</td>
+    <td><span class="badge ${m.diet==='Vegetarian'?'badge-green':'badge-saffron'}">${m.diet}</span></td>
+    <td>${m.allergies.map(a=>`<span class="allergy-tag">${a}</span>`).join('')}</td>
+    <td style="font-size:13px;color:var(--ink-soft);">${m.goal}</td>
+    <td style="font-size:13px;color:var(--ink-soft);">${m.cuisine}</td>
+  </tr>`).join('');
+
+  renderMemberHealthInsights();
+
+  renderHealthMetricCapture();
+}
+
+function renderMemberHealthInsights() {
+  const host = document.getElementById('memberHealthInsights');
+  if (!host) return;
+
+  host.innerHTML = members.map(member => {
+    const data = memberHealthInsightsData[member.name] || {
+      good: `${member.name}: Basic health profile is being tracked. Upload latest report for stronger insights.`,
+      watch: `${member.name}: No risk flags yet. Keep capturing weekly health metrics.`
+    };
+    return `
+      <div class="member-insight-card">
+        <div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px;">${member.name}</div>
+        <div class="health-card" style="margin-bottom:8px;">
+          <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:4px;">✓ Good this week</div>
+          <div style="font-size:13px;color:var(--ink-mid);">${data.good}</div>
+        </div>
+        <div style="padding:1rem;background:var(--saffron-light);border-radius:var(--r-md);border:1px solid rgba(232,134,10,0.15);">
+          <div style="font-size:12px;font-weight:600;color:var(--saffron);margin-bottom:4px;">⚠ Watch out</div>
+          <div style="font-size:13px;color:var(--ink-mid);">${data.watch}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderHealthMetricCapture() {
+  const memberSelect = document.getElementById('healthMetricMember');
+  const fieldsHost = document.getElementById('healthMetricsFields');
+  if (!memberSelect || !fieldsHost) return;
+
+  const currentMember = memberSelect.value;
+  memberSelect.innerHTML = members.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+  if (members.some(m => m.name === currentMember)) memberSelect.value = currentMember;
+
+  fieldsHost.innerHTML = healthMetricDefs.map(metric => `
+    <div class="health-metric-field">
+      <label class="health-metric-label" for="metric-${metric.key}">${metric.label} (${metric.unit})</label>
+      <input type="number" step="0.1" id="metric-${metric.key}" placeholder="Enter ${metric.label.toLowerCase()}"/>
+    </div>
+  `).join('');
+
+  loadMemberMetrics();
+}
+
+function loadMemberMetrics() {
+  const memberSelect = document.getElementById('healthMetricMember');
+  if (!memberSelect || !memberSelect.value) return;
+
+  const memberName = memberSelect.value;
+  const saved = memberHealthMetrics[memberName] || {};
+  let captured = 0;
+
+  healthMetricDefs.forEach(metric => {
+    const field = document.getElementById(`metric-${metric.key}`);
+    if (!field) return;
+    const value = saved[metric.key] || '';
+    field.value = value;
+    if (String(value).trim() !== '') captured++;
+  });
+
+  document.getElementById('metricsCapturedCount').textContent = `${captured}/20 captured`;
+  const uploadHistory = memberHealthUploadHistory[memberName] || [];
+  const lastUploaded = uploadHistory.length ? new Date(uploadHistory[0].uploadedAt).toLocaleString() : '';
+  document.getElementById('metricsUpdatedAt').textContent = lastUploaded
+    ? `Last uploaded: ${lastUploaded}`
+    : (memberMetricsUpdatedAt[memberName] ? `Last saved: ${memberMetricsUpdatedAt[memberName]}` : 'Not saved yet');
+
+  document.getElementById('healthMetricSummary').innerHTML = healthMetricDefs
+    .filter(metric => String(saved[metric.key] || '').trim() !== '')
+    .slice(0, 8)
+    .map(metric => `<div class="health-metric-pill">${metric.label}: ${saved[metric.key]} ${metric.unit}</div>`)
+    .join('') || '<div style="font-size:12px;color:var(--ink-faint);grid-column:1/-1;">No metrics captured yet for this member.</div>';
+
+  renderHealthUploadHistory(memberName);
+}
+
+function renderHealthUploadHistory(memberName) {
+  const body = document.getElementById('healthUploadHistoryBody');
+  const countEl = document.getElementById('healthUploadHistoryCount');
+  if (!body || !countEl) return;
+
+  const history = [...(memberHealthUploadHistory[memberName] || [])]
+    .sort((a, b) => b.uploadedAt - a.uploadedAt);
+
+  countEl.textContent = `${history.length} uploads`;
+
+  if (!history.length) {
+    body.innerHTML = '<tr><td colspan="4" style="font-size:12px;color:var(--ink-faint);text-align:center;padding:12px;">No uploaded reports yet for this member.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = history.map(entry => {
+    const captured = Object.keys(entry.snapshot || {}).filter(k => String(entry.snapshot[k]).trim() !== '').length;
+    const summary = healthMetricDefs
+      .filter(metric => String((entry.snapshot || {})[metric.key] || '').trim() !== '')
+      .slice(0, 3)
+      .map(metric => `${metric.label}: ${(entry.snapshot || {})[metric.key]} ${metric.unit}`)
+      .join(' · ');
+    return `<tr>
+      <td>${new Date(entry.uploadedAt).toLocaleString()}</td>
+      <td>${entry.reportName}</td>
+      <td><span class="badge badge-blue">${captured}/20</span></td>
+      <td style="font-size:12px;color:var(--ink-soft);">${summary || 'No values'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function saveMemberMetrics() {
+  const memberSelect = document.getElementById('healthMetricMember');
+  if (!memberSelect || !memberSelect.value) {
+    showToast('Please select a member');
+    return;
+  }
+
+  const memberName = memberSelect.value;
+  const payload = {};
+  let captured = 0;
+
+  healthMetricDefs.forEach(metric => {
+    const field = document.getElementById(`metric-${metric.key}`);
+    if (!field) return;
+    const value = field.value.trim();
+    if (value !== '') {
+      payload[metric.key] = value;
+      captured++;
+    }
+  });
+
+  memberHealthMetrics[memberName] = payload;
+  memberMetricsUpdatedAt[memberName] = new Date().toLocaleString();
+  loadMemberMetrics();
+  showToast(`${memberName}: ${captured}/20 health metrics saved ✓`);
+}
+
+function exportHealthMetricsCsv() {
+  const escapeCsv = (value) => {
+    const raw = String(value ?? '');
+    const escaped = raw.replace(/"/g, '""');
+    return `"${escaped}"`;
+  };
+
+  const headers = ['Member Name', ...healthMetricDefs.map(metric => `${metric.label} (${metric.unit})`)];
+  const rows = members.map(member => {
+    const metrics = memberHealthMetrics[member.name] || {};
+    return [member.name, ...healthMetricDefs.map(metric => metrics[metric.key] || '')];
+  });
+
+  const csv = [headers, ...rows]
+    .map(row => row.map(escapeCsv).join(','))
+    .join('\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = `member-health-metrics-${stamp}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  showToast('Health metrics CSV downloaded ✓');
+}
+
+function mockUploadHealthReport() {
+  const memberSelect = document.getElementById('healthMetricMember');
+  const reportInput = document.getElementById('healthReportFile');
+  const reportNote = document.getElementById('healthReportMockNote');
+
+  if (!memberSelect || !memberSelect.value) {
+    showToast('Please select a member');
+    return;
+  }
+  if (!reportInput || !reportInput.files || reportInput.files.length === 0) {
+    showToast('Please choose a report file');
+    return;
+  }
+
+  const memberName = memberSelect.value;
+  const file = reportInput.files[0];
+  const existing = memberHealthMetrics[memberName] || {};
+  const seedText = `${memberName}|${file.name}|${file.size}|${file.lastModified}`;
+
+  const makeValue = (metric, idx) => {
+    const seed = Array.from(seedText + metric.key).reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+    const base = (seed % 97) + idx;
+    switch (metric.key) {
+      case 'weightKg': return String((45 + (base % 40)).toFixed(1));
+      case 'heightCm': return String(140 + (base % 45));
+      case 'bmi': return String((18 + (base % 11) * 0.6).toFixed(1));
+      case 'bodyFatPct': return String((16 + (base % 18)).toFixed(1));
+      case 'waistCm': return String(65 + (base % 35));
+      case 'bpSystolic': return String(105 + (base % 36));
+      case 'bpDiastolic': return String(65 + (base % 21));
+      case 'restingHeartRate': return String(58 + (base % 27));
+      case 'oxygenSat': return String(95 + (base % 4));
+      case 'fastingGlucose': return String(78 + (base % 28));
+      case 'hba1c': return String((5 + (base % 18) * 0.1).toFixed(1));
+      case 'totalChol': return String(145 + (base % 70));
+      case 'ldl': return String(70 + (base % 65));
+      case 'hdl': return String(38 + (base % 28));
+      case 'triglycerides': return String(75 + (base % 80));
+      case 'sleepHours': return String((6 + (base % 30) * 0.1).toFixed(1));
+      case 'stepsPerDay': return String(5000 + (base % 7000));
+      case 'waterIntakeL': return String((1.4 + (base % 20) * 0.1).toFixed(1));
+      case 'calorieIntake': return String(1500 + (base % 900));
+      case 'proteinIntakeG': return String(45 + (base % 70));
+      default: return '';
+    }
+  };
+
+  const generated = {};
+  healthMetricDefs.forEach((metric, idx) => {
+    generated[metric.key] = makeValue(metric, idx);
+  });
+
+  memberHealthMetrics[memberName] = { ...existing, ...generated };
+  const uploadTs = Date.now();
+  memberMetricsUpdatedAt[memberName] = new Date(uploadTs).toLocaleString();
+  if (!memberHealthUploadHistory[memberName]) memberHealthUploadHistory[memberName] = [];
+  memberHealthUploadHistory[memberName].unshift({
+    uploadedAt: uploadTs,
+    reportName: file.name,
+    snapshot: { ...memberHealthMetrics[memberName] },
+  });
+  loadMemberMetrics();
+
+  reportNote.textContent = `Mock parsed: ${file.name}`;
+  showToast(`${memberName}: mock report uploaded and metrics auto-filled ✓`);
+}
+
+function addMember() {
+  const name = document.getElementById('newMemberName').value.trim();
+  if (!name) { showToast('Please enter a name'); return; }
+  const role = document.getElementById('newMemberRole').value;
+  members.push({
+    name,
+    role,
+    diet: document.getElementById('newMemberDiet').value,
+    allergies: document.getElementById('newMemberAllergies').value.split(',').map(s=>s.trim()).filter(Boolean) || ['None'],
+    goal: 'To be set',
+    cuisine: document.getElementById('newMemberCuisine').value,
+    color: '#7A6355',
+    isChef: role === 'Chef',
+  });
+  memberHealthInsightsData[name] = {
+    good: `${name}: Member added successfully. Capture first report to start personalized health trend insights.`,
+    watch: `${name}: No alerts yet. Add baseline metrics and upload one report to activate full monitoring.`
+  };
+  renderMembers();
+  closeModal('addMemberModal');
+  showToast(`${name} added to household ✓`);
+  ['newMemberName','newMemberAllergies'].forEach(id => document.getElementById(id).value = '');
+}
+
+function openEditMember(i) {
+  const m = members[i];
+  document.getElementById('editMemberIdx').value   = i;
+  document.getElementById('editMemberName').value  = m.name;
+  document.getElementById('editMemberGoal').value  = m.goal;
+  document.getElementById('editMemberDiet').value  = m.diet;
+  document.getElementById('editMemberCuisine').value = m.cuisine;
+  openModal('editMemberModal');
+}
+
+function saveEditMember() {
+  const i = parseInt(document.getElementById('editMemberIdx').value);
+  const oldName = members[i].name;
+  members[i].name    = document.getElementById('editMemberName').value.trim() || members[i].name;
+  members[i].diet    = document.getElementById('editMemberDiet').value;
+  members[i].goal    = document.getElementById('editMemberGoal').value.trim() || members[i].goal;
+  members[i].cuisine = document.getElementById('editMemberCuisine').value;
+  if (oldName !== members[i].name) {
+    memberHealthMetrics[members[i].name] = memberHealthMetrics[oldName] || {};
+    memberMetricsUpdatedAt[members[i].name] = memberMetricsUpdatedAt[oldName] || '';
+    memberHealthUploadHistory[members[i].name] = memberHealthUploadHistory[oldName] || [];
+    memberHealthInsightsData[members[i].name] = memberHealthInsightsData[oldName] || {
+      good: `${members[i].name}: Profile renamed. Continue tracking to keep insights current.`,
+      watch: `${members[i].name}: No specific alerts available yet.`
+    };
+    delete memberHealthMetrics[oldName];
+    delete memberMetricsUpdatedAt[oldName];
+    delete memberHealthUploadHistory[oldName];
+    delete memberHealthInsightsData[oldName];
+  }
+  renderMembers();
+  closeModal('editMemberModal');
+  showToast(`${members[i].name} updated ✓`);
+}
+
+function deleteMember(i) {
+  if (!confirm(`Remove ${members[i].name} from household?`)) return;
+  const name = members[i].name;
+  members.splice(i, 1);
+  delete memberHealthMetrics[name];
+  delete memberMetricsUpdatedAt[name];
+  delete memberHealthUploadHistory[name];
+  delete memberHealthInsightsData[name];
+  renderMembers();
+  showToast(`${name} removed`);
+}
+
+// ══════════════════════════════════════════
+// COMMUNITY
+// ══════════════════════════════════════════
+let communityFilter = 'all';
+
+function renderCommunity(filter) {
+  if (filter !== undefined) communityFilter = filter;
+  const posts = communityFilter === 'all' ? communityPosts : communityPosts.filter(p => p.cuisine === communityFilter || p.cuisine === 'Vegetarian');
+  document.getElementById('communityFeed').innerHTML = posts.map((p, i) => {
+    const globalIdx = communityPosts.indexOf(p);
+    return `<div class="community-post">
+      <div class="post-header">
+        <div class="post-avatar">${p.initials}</div>
+        <div>
+          <div class="post-name">${p.name}</div>
+          <div class="post-region">${p.region}</div>
+        </div>
+        <span class="badge badge-saffron" style="margin-left:auto;">${p.recipe}</span>
+      </div>
+      <div class="post-content">${p.content}</div>
+      <div class="post-actions">
+        <span class="post-action" onclick="likePost(${globalIdx},this)">❤️ ${p.likes}</span>
+        <span class="post-action" onclick="showToast('${p.comments} comments · feature coming soon')">💬 ${p.comments} comments</span>
+        <span class="post-action" onclick="showToast('Link copied to clipboard!')">↗ Share</span>
+      </div>
+    </div>`;
+  }).join('');
+  if (posts.length === 0) {
+    document.getElementById('communityFeed').innerHTML = '<div style="padding:2rem;text-align:center;color:var(--ink-faint);">No posts for this filter.</div>';
+  }
+}
+
+function likePost(i, el) {
+  communityPosts[i].likes++;
+  el.textContent = '❤️ ' + communityPosts[i].likes;
+  showToast('Liked! ❤️');
+}
+
+function filterCommunity(el, filter) {
+  document.querySelectorAll('#page-community .tag').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderCommunity(filter);
+}
+
+function submitPost() {
+  const name    = document.getElementById('postRecipeName').value.trim();
+  const content = document.getElementById('postContent').value.trim();
+  if (!name || !content) { showToast('Please fill all fields'); return; }
+  const cuisine = document.getElementById('postCuisine').value;
+  communityPosts.unshift({name:'Ravi Sharma',initials:'RS',region:'Bangalore · South Indian',recipe:name,content,likes:0,comments:0,cuisine});
+  renderCommunity();
+  closeModal('postModal');
+  showToast('Recipe shared with community! ✓');
+  document.getElementById('postRecipeName').value = '';
+  document.getElementById('postContent').value    = '';
+}
+
+function joinGroup(btn) {
+  const row = btn.closest('div');
+  btn.remove();
+  const badge = document.createElement('span');
+  badge.className = 'badge badge-green';
+  badge.textContent = 'Joined';
+  row.appendChild(badge);
+  showToast('Joined group ✓');
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function switchTab(el) {
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleCuisine(el) {
+  el.classList.toggle('active');
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+renderInventory();
+renderCart();
+renderAutoReorder();
+renderRecipes();
+renderMealPlanner();
+renderMembers();
+renderHealthMetricCapture();
+renderCommunity();
+rollSurprise();
+</script>
+</body>
+</html>
