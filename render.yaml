@@ -2,8 +2,7 @@ services:
   - type: web
     name: digikitchen
     runtime: static
-    buildCommand: npm install && npm run build
-    staticPublishPath: ./dist
+    staticPublishPath: .
     pullRequestPreviewsEnabled: true
     headers:
       - path: /*
@@ -12,4 +11,4 @@ services:
     routes:
       - type: rewrite
         source: /*
-        destination: /index.html
+        destination: /digital-kitchen-final.html
